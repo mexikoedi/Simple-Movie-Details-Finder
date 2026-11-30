@@ -1,0 +1,24 @@
+<resources>
+    <string name="app_name">Simple Movie Details Finder</string>
+    <string name="copyright">© 2025-%1$s mexikoedi</string>
+    <string name="movie_search_title">Filmsuche</string>
+    <string name="movie_details_title">Filmdetails</string>
+    <string name="navigate_back">Zurück</string>
+    <string name="retry">Erneut versuchen</string>
+    <string name="no_search_results">Keine Ergebnisse gefunden</string>
+    <string name="search_hint">Filme suchen…</string>
+    <string name="load_more">Mehr laden</string>
+    <string name="search_error">Filme konnten nicht geladen werden. Prüfe deine Internetverbindung und versuche es erneut.</string>
+    <string name="load_more_error">Weitere Filme konnten nicht geladen werden. Prüfe deine Internetverbindung und versuche es erneut.</string>
+    <string name="detail_error">Filmdetails konnten nicht geladen werden. Prüfe deine Internetverbindung und versuche es erneut.</string>
+    <string name="movie_not_found">Film nicht gefunden</string>
+    <string name="movie_score">Bewertung: %1$d%%</string>
+    <string name="release_date">Erscheinungsdatum: %1$s</string>
+    <string name="runtime">Laufzeit: %1$s</string>
+    <string name="genres">Genres: %1$s</string>
+    <string name="not_available">k. A.</string>
+    <plurals name="runtime_minutes">
+        <item quantity="one">%1$d Minute</item>
+        <item quantity="other">%1$d Minuten</item>
+    </plurals>
+</resources>

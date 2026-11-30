@@ -17,11 +17,8 @@ An IDE like [Android Studio](https://developer.android.com/studio) or similar is
 You can download the project by selecting the green button named "Code" then "Download ZIP". <br>
 After downloading, you can extract the files and open them with your IDE. <br>
 Or you can clone the project and open it directly in your IDE. <br>
-Afterwards, you need to have an API key from [The Movie Database (TMDB)](https://developer.themoviedb.org/docs/getting-started) to use the app. <br>
-Be aware that you need to have an account there to get an API key. <br>
-After you get your API key, you need to put it in the `local.properties` file in the project. <br>
-The `local.properties` file needs to be located in the root directory of the project. <br>
-Add the API key like this to the file: `TMDB_API_KEY=your_api_key_here` <br>
+Afterwards, you need a TMDB API Read Access Token from [The Movie Database (TMDB)](https://developer.themoviedb.org/docs/getting-started). <br>
+Put it in the `local.properties` file in the project root like this: `TMDB_ACCESS_TOKEN=your_read_access_token_here` <br>
 After that, you can run the app on an emulator or a real device.
 
 ## How does it work?
@@ -43,6 +40,13 @@ You can load more movies by pressing the "Load More" button at the bottom of the
 If you want to view the movie details, just click on a movie to learn more about it. <br>
 The app also stores the data locally using the Room database. <br>
 This prevents the app from making unnecessary network requests when the same movie is searched again.
+
+## Architecture and tests
+The app keeps UI code grouped by feature (`ui/search`, `ui/detail`) and data sources/repositories in `data`. <br>
+Each screen exposes an immutable `*State` from its ViewModel. <br>
+Repository interfaces keep ViewModels independent of the network/database implementation and allow deterministic unit tests. <br>
+The tests are in `app/src/test`. <br>
+Run the local unit tests with `./gradlew testDebugUnitTest`. <br>
 
 ## Examples
 Dark Mode: <br>

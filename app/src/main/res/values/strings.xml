@@ -1,3 +1,24 @@
 <resources>
     <string name="app_name">Simple Movie Details Finder</string>
+    <string name="copyright">© 2025-%1$s mexikoedi</string>
+    <string name="movie_search_title">Movie Search</string>
+    <string name="movie_details_title">Movie Details</string>
+    <string name="navigate_back">Back</string>
+    <string name="retry">Retry</string>
+    <string name="no_search_results">No results found</string>
+    <string name="search_hint">Search for movies…</string>
+    <string name="load_more">Load More</string>
+    <string name="search_error">Unable to load movies. Check your connection and try again.</string>
+    <string name="load_more_error">Unable to load more movies. Check your connection and retry.</string>
+    <string name="detail_error">Unable to load movie details. Check your connection and try again.</string>
+    <string name="movie_not_found">Movie not found</string>
+    <string name="movie_score">Score: %1$d%%</string>
+    <string name="release_date">Release Date: %1$s</string>
+    <string name="runtime">Runtime: %1$s</string>
+    <string name="genres">Genres: %1$s</string>
+    <string name="not_available">N/A</string>
+    <plurals name="runtime_minutes">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
 </resources>

@@ -32,8 +32,8 @@ android {
             localProperties.load(localPropertiesFile.inputStream())
         }
 
-        val apiKey = localProperties["TMDB_API_KEY"] as? String ?: ""
-        buildConfigField("String", "TMDB_API_KEY", "\"$apiKey\"")
+        val accessToken = localProperties["TMDB_ACCESS_TOKEN"] as? String ?: ""
+        buildConfigField("String", "TMDB_ACCESS_TOKEN", "\"$accessToken\"")
     }
 
     buildTypes {
@@ -71,7 +71,6 @@ kotlin {
 
 dependencies {
     implementation(libs.javax.inject)
-    implementation(libs.gson)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.dagger)
     ksp(libs.dagger.compiler)
@@ -85,6 +84,8 @@ dependencies {
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.material3)
     testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.ktor.client.mock)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.ui.test.junit4)
@@ -103,8 +104,6 @@ dependencies {
     // Ktor
     implementation(libs.ktor.client.core)
     implementation(libs.ktor.client.cio)
-    implementation(libs.ktor.client.serialization)
-    implementation(libs.ktor.client.logging)
     implementation(libs.ktor.client.content.negotiation)
     implementation(libs.ktor.serialization.kotlinx.json)
     // Coil

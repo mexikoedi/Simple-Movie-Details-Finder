@@ -1,17 +1,14 @@
 package io.github.mexikoedi.smdf.data.database
 
 import io.github.mexikoedi.smdf.data.api.Movie
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.map
 import javax.inject.Inject
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 class LocalMovieRepository @Inject constructor(
     private val localMovieDao: LocalMovieDao
 ) {
-    fun addMovies(movies: List<Movie>): Flow<Unit> = flow {
+    suspend fun addMovies(movies: List<Movie>) {
         localMovieDao.addMovies(movies.map { movie ->
             LocalMovie(
                 id = movie.id,
@@ -24,21 +21,22 @@ class LocalMovieRepository @Inject constructor(
                 runtime = movie.runtime
             )
         })
-        emit(Unit)
-    }.flowOn(Dispatchers.IO)
+    }
 
-    fun getMovieDetails(id: Long): Flow<Movie> {
+    fun getMovieDetails(id: Long): Flow<Movie?> {
         return localMovieDao.getMovieDetails(id).map { localMovie ->
-            Movie(
-                id = localMovie.id,
-                title = localMovie.title,
-                overview = localMovie.overview,
-                posterPath = localMovie.posterPath,
-                voteAverage = localMovie.voteAverage,
-                genres = localMovie.genres,
-                releaseDate = localMovie.releaseDate,
-                runtime = localMovie.runtime
-            )
+            localMovie?.let {
+                Movie(
+                    id = it.id,
+                    title = it.title,
+                    overview = it.overview,
+                    posterPath = it.posterPath,
+                    voteAverage = it.voteAverage,
+                    genres = it.genres,
+                    releaseDate = it.releaseDate,
+                    runtime = it.runtime
+                )
+            }
         }
     }
 }

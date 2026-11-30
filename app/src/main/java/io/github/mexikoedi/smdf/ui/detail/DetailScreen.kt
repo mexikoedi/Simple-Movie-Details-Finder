@@ -2,6 +2,7 @@ package io.github.mexikoedi.smdf.ui.detail
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -14,6 +15,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -23,21 +26,26 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.rememberAsyncImagePainter
+import io.github.mexikoedi.smdf.R
+import io.github.mexikoedi.smdf.data.api.Movie
 import java.time.LocalDate
 import java.time.Year
 import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import kotlin.math.floor
 
 @Composable
@@ -51,7 +59,7 @@ fun DetailScreen(
         viewModel.fetchMovieDetails(movieId)
     }
 
-    val movie by viewModel.movieDetails.collectAsState()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     Scaffold(
         modifier = Modifier.fillMaxSize(), topBar = {
@@ -63,15 +71,15 @@ fun DetailScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        "Movie Details", style = TextStyle(
+                        stringResource(R.string.movie_details_title), style = TextStyle(
                             fontSize = 20.sp,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onPrimary
                         )
                     )
-
                     Text(
-                        "© 2025-${Year.now()} mexikoedi", style = TextStyle(
+                        stringResource(R.string.copyright, Year.now().toString()),
+                        style = TextStyle(
                             fontSize = 12.sp,
                             color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f)
                         )
@@ -81,7 +89,7 @@ fun DetailScreen(
                 IconButton(onClick = onNavigateUp) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back",
+                        contentDescription = stringResource(R.string.navigate_back),
                         tint = MaterialTheme.colorScheme.onPrimary
                     )
                 }
@@ -91,90 +99,123 @@ fun DetailScreen(
             )
             )
         }) { padding ->
-        movie?.let {
-            Column(
+        when {
+            uiState.isLoading -> {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(padding),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator()
+                }
+            }
+
+            uiState.errorMessage != null -> {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(padding)
+                        .padding(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Text(stringResource(uiState.errorMessage ?: R.string.detail_error))
+
+                    Button(onClick = { viewModel.fetchMovieDetails(movieId) }) {
+                        Text(stringResource(R.string.retry))
+                    }
+                }
+            }
+
+            uiState.movie == null -> {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(padding),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(stringResource(R.string.movie_not_found))
+                }
+            }
+
+            else -> MovieDetailsContent(
+                movie = uiState.movie!!,
+                baseUrl = baseUrl,
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding)
                     .padding(16.dp)
-                    .verticalScroll(rememberScrollState())
-            ) {
-                it.posterPath?.takeIf { path -> path.isNotEmpty() }?.let { path ->
-                    Image(
-                        painter = rememberAsyncImagePainter(model = "$baseUrl$path"),
-                        contentDescription = it.title,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .aspectRatio(2f / 3f),
-                        contentScale = ContentScale.Crop
-                    )
-
-                    Spacer(modifier = Modifier.height(16.dp))
-                }
-
-                Text(
-                    text = it.title, style = TextStyle(
-                        fontSize = 24.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onBackground
-                    )
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                Text(
-                    text = "Score: ${floor(it.voteAverage * 10)}%", style = TextStyle(
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onBackground
-                    )
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                val releaseDateText =
-                    it.releaseDate?.takeIf { date -> date.isNotEmpty() }?.let { date ->
-                        LocalDate.parse(date).format(DateTimeFormatter.ofPattern("dd.MM.yyyy"))
-                    } ?: "N/A"
-
-                Text(
-                    text = "Release Date: $releaseDateText", style = TextStyle(
-                        fontSize = 16.sp, color = MaterialTheme.colorScheme.onBackground
-                    )
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                Text(
-                    text = "Runtime: ${it.runtime} min", style = TextStyle(
-                        fontSize = 16.sp, color = MaterialTheme.colorScheme.onBackground
-                    )
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                val genresText = if (it.genres.isEmpty()) {
-                    "N/A"
-                } else {
-                    it.genres.joinToString(", ") { genre -> genre.name }
-                }
-
-                Text(
-                    text = "Genres: $genresText", style = TextStyle(
-                        fontSize = 16.sp, color = MaterialTheme.colorScheme.onBackground
-                    )
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                val overviewText = it.overview.takeIf { overview -> overview.isNotEmpty() } ?: "N/A"
-
-                Text(
-                    text = overviewText, style = TextStyle(
-                        fontSize = 16.sp, color = MaterialTheme.colorScheme.onBackground
-                    )
-                )
-            }
+            )
         }
+    }
+}
+
+@Composable
+private fun MovieDetailsContent(movie: Movie, baseUrl: String, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier.verticalScroll(rememberScrollState())
+    ) {
+        movie.posterPath?.takeIf(String::isNotEmpty)?.let { path ->
+            Image(
+                painter = rememberAsyncImagePainter(model = "$baseUrl$path"),
+                contentDescription = movie.title,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(2f / 3f),
+                contentScale = ContentScale.Crop
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+        }
+
+        Text(
+            text = movie.title, style = TextStyle(
+                fontSize = 24.sp,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onBackground
+            )
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            text = stringResource(
+                R.string.movie_score, floor(movie.voteAverage * 10).toInt()
+            ), style = TextStyle(
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onBackground
+            )
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+
+        val releaseDateText = movie.releaseDate?.takeIf(String::isNotEmpty)?.let { date ->
+            runCatching {
+                LocalDate.parse(date).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
+            }.getOrDefault(stringResource(R.string.not_available))
+        } ?: stringResource(R.string.not_available)
+
+        Text(
+            text = stringResource(R.string.release_date, releaseDateText),
+            style = TextStyle(fontSize = 16.sp, color = MaterialTheme.colorScheme.onBackground)
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            text = stringResource(
+            R.string.runtime,
+            movie.runtime?.let { pluralStringResource(R.plurals.runtime_minutes, it, it) }
+                ?: stringResource(R.string.not_available)),
+            style = TextStyle(fontSize = 16.sp, color = MaterialTheme.colorScheme.onBackground))
+        Spacer(modifier = Modifier.height(8.dp))
+        val genresText =
+            movie.genres.takeIf { it.isNotEmpty() }?.joinToString(", ") { genre -> genre.name }
+                ?: stringResource(R.string.not_available)
+        Text(
+            text = stringResource(R.string.genres, genresText),
+            style = TextStyle(fontSize = 16.sp, color = MaterialTheme.colorScheme.onBackground)
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            text = movie.overview.ifEmpty { stringResource(R.string.not_available) },
+            style = TextStyle(fontSize = 16.sp, color = MaterialTheme.colorScheme.onBackground)
+        )
     }
 }

@@ -27,8 +27,3 @@
 -keepclassmembers class * {
     @androidx.annotation.Keep *;
 }
-
-# Keep all classes used in serialization/deserialization
--keepclassmembers class * {
-    @com.google.gson.annotations.SerializedName <fields>;
-}
