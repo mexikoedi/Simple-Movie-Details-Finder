@@ -19,7 +19,7 @@ room = "2.8.5"
 ktor = "3.6.2"
 coil = "2.7.0"
 kotlinxCoroutinesTest = "1.11.0"
-composeUiTest = "1.13.0"
+composeUiTest = "1.13.1"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
