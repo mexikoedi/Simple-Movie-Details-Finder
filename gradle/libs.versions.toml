@@ -1,6 +1,6 @@
 [versions]
 agp = "9.5.3"
-hiltCompiler = "2.60.1"
+hiltCompiler = "2.61"
 hiltNavigationCompose = "1.4.0"
 javaxInject = "1"
 kotlin = "2.4.21"
