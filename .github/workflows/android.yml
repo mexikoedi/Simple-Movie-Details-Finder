@@ -1,4 +1,5 @@
-name: Android tests
+name: Android CI
+
 on:
   push:
     branches: [ main ]
