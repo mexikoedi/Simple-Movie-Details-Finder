@@ -14,6 +14,7 @@ It provides a quick and easy way to get comprehensive information about movies d
 
 ## How to use?
 An IDE like [Android Studio](https://developer.android.com/studio) or similar is required to open this project. <br>
+And you need [Java JDK 17](https://adoptium.net/temurin/releases?version=17) or higher for this project. <br>
 You can download the project by selecting the green button named "Code" then "Download ZIP". <br>
 After downloading, you can extract the files and open them with your IDE. <br>
 Or you can clone the project and open it directly in your IDE. <br>
