@@ -6,8 +6,8 @@ on:
     branches: [ main ]
 
 jobs:
-  unit-tests:
-    name: Unit tests
+  build-test:
+    name: Android Build and Test Job
     runs-on: ubuntu-latest
 
     # GitHub token permissions
